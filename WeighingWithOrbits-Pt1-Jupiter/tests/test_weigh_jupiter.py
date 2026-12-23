@@ -80,23 +80,21 @@ def test_cursor_shows_both_coordinates_on_every_plot(raw):
         for ax in figure.axes:
             assert ax.format_coord(13.0, 50.73).startswith("(x, y) = (13.00, 50.73)")
     assert figures[0].axes[0].format_coord(13.0, 50.73).endswith("Feb 19")
-    for layout in ("axes", "labels"):
-        ax = w.draw_kepler(plt, periods, radii, 1.5, 0.0, layout).axes[0]
-        assert ax.format_coord(1.0, 0.5) == (
-            "(x, y) = (1.000, 0.500)  10.00\u2032, 3.16 days")
+    ax = w.draw_kepler(plt, periods, radii, 1.5, 0.0).axes[0]
+    assert ax.format_coord(1.0, 0.5) == (
+        "(x, y) = (1.000, 0.500)  10.00\u2032, 3.16 days")
     plt.close("all")
 
 
-@pytest.mark.parametrize("layout", ["axes", "labels"])
 @pytest.mark.parametrize("size", [(6.6, 8.0), (12.0, 5.0), (4.5, 9.0)])
-def test_kepler_line_is_drawn_with_a_true_slope(raw, layout, size):
+def test_kepler_line_is_drawn_with_a_true_slope(raw, size):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     periods = np.array([f[0][0] for f in raw[1][0]])
     radii = np.array([f[0][1] for f in raw[1][0]])
     slope, intercept = np.polyfit(np.log(radii), np.log(periods), 1)
-    figure = w.draw_kepler(plt, periods, radii, slope, intercept, layout)
+    figure = w.draw_kepler(plt, periods, radii, slope, intercept)
     figure.set_size_inches(size)
     figure.canvas.draw()
     ax = figure.axes[0]
@@ -106,6 +104,8 @@ def test_kepler_line_is_drawn_with_a_true_slope(raw, layout, size):
     for n in range(4):
         x, y = ax.lines[2 + n].get_xydata()[0]
         assert (10**x, 10**y) == pytest.approx((radii[n], periods[n]))
+        assert ax.texts[n].get_text() == (
+            f"moon {w.LABELS[n]}\n{periods[n]:.2f} days, {radii[n]:.1f}\u2032")
     plt.close("all")
 
 
@@ -117,7 +117,7 @@ def test_calendar_date():
 @pytest.mark.parametrize("bad", [
     ["--try", "0", "11", "17"], ["--try", "16", "-1", "17"], ["--edge", "nan"],
     ["--edge", "-1"], ["--scale", "0"], ["--find", "5"], ["--score"],
-    ["--shuffle", "1"], ["--layout", "axes"], ["--csv", "x.csv"], ["--find", "1", "--weigh"]])
+    ["--shuffle", "1"], ["--layout", "labels"], ["--csv", "x.csv"], ["--find", "1", "--weigh"]])
 def test_bad_input_is_refused(bad):
     with pytest.raises(SystemExit) as stop:
         w.main(bad)

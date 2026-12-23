@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Galileo Weighs Jupiter</title>
+<!-- MathJax 3 -->
+<script>
+    MathJax = {
+      tex: {
+        inlineMath:  [['\\(','\\)']],
+        displayMath: [['\\[','\\]']],
+        tags: 'ams',
+        packages: {'[+]': ['textmacros']}
+      },
+      loader: { load: ['[tex]/textmacros'] },
+      options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+    };
+  </script>
+<script async="" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+    /* ── Reset & custom properties ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #fdf5e6;
+      --surface:  #ffffff;
+      --border:   #c8bfa0;
+      --accent:   #7b2d00;
+      --accent2:  #a04010;
+      --gold:     #b5811a;
+      --text:     #1c1c1c;
+      --muted:    #5a4a3a;
+      --code-bg:  #f0ede4;
+      --note-bg:  #f4f0e8;
+      --eq-bg:    #f7f2e8;
+      --radius:   5px;
+      --shadow:   0 2px 8px rgba(0,0,0,0.10);
+      --mono:     "Courier New", Courier, monospace;
+      --sans:     "Helvetica Neue", Arial, sans-serif;
+      --serif:    Georgia, "Times New Roman", Times, serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--serif);
+      font-size: 16px;
+      line-height: 1.80;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    /* ── Page grid ── */
+    .page-wrap {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      grid-template-rows: auto 1fr auto;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      grid-column: 1 / -1;
+      background: var(--accent);
+      color: #fff;
+      padding: 26px 38px 20px;
+      border-bottom: 4px solid var(--gold);
+    }
+    header .badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 3px;
+      padding: 2px 7px;
+      letter-spacing: .06em;
+      margin-bottom: 10px;
+    }
+    header h1 {
+      font-size: 1.95rem;
+      font-weight: normal;
+      letter-spacing: -.02em;
+    }
+    header h1 em { font-style: normal; color: #ffc9a0; }
+    header .sub {
+      margin-top: 6px;
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      color: #f0d0b8;
+      line-height: 1.55;
+    }
+    header .sub a {
+      color: #ffd8b8;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(255,200,150,.4);
+    }
+    header .sub a:hover { border-bottom-color: #ffd8b8; }
+
+    /* ── Sidebar ── */
+    nav {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 24px 0 40px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .nav-label {
+      font-family: var(--sans);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--muted);
+      padding: 14px 18px 4px;
+    }
+    nav a {
+      display: block;
+      padding: 6px 18px 6px 22px;
+      font-family: var(--sans);
+      font-size: 13px;
+      color: var(--text);
+      text-decoration: none;
+      border-left: 3px solid transparent;
+      transition: background .15s, border-color .15s;
+    }
+    nav a:hover {
+      background: var(--bg);
+      border-left-color: var(--accent2);
+      color: var(--accent);
+    }
+    nav a.active {
+      background: var(--note-bg);
+      border-left-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    nav hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 10px 14px;
+    }
+
+    /* ── Main content ── */
+    main {
+      padding: 38px 48px 60px;
+      max-width: 860px;
+    }
+
+    section { margin-bottom: 52px; }
+
+    h2 {
+      font-size: 1.30rem;
+      font-weight: normal;
+      color: var(--accent);
+      border-bottom: 2px solid var(--gold);
+      padding-bottom: 6px;
+      margin-bottom: 18px;
+      letter-spacing: -.01em;
+    }
+    h3 {
+      font-size: 1.05rem;
+      font-weight: bold;
+      color: var(--accent2);
+      margin: 24px 0 8px;
+    }
+    h4 {
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      margin: 18px 0 6px;
+    }
+
+    p { margin-bottom: 14px; }
+
+    /* ── Equation block ── */
+    .eq {
+      background: var(--eq-bg);
+      border-left: 4px solid var(--gold);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 14px 20px;
+      margin: 18px 0;
+      overflow-x: auto;
+      font-size: 1.05em;
+    }
+    .eq-label {
+      float: right;
+      font-family: var(--sans);
+      font-size: 12px;
+      color: var(--muted);
+      padding-top: 2px;
+    }
+
+    /* ── Note / tip box ── */
+    .note {
+      background: var(--note-bg);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent2);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      margin: 18px 0;
+      font-size: 0.93rem;
+    }
+    .note strong { color: var(--accent); }
+
+    /* ── Restore-defaults box ── */
+    .restore-section {
+      margin: 2.5em auto;
+      max-width: 860px;
+      font-family: inherit;
+    }
+    .restore-box {
+      border: 1.5px solid var(--gold);
+      border-left: 5px solid var(--gold);
+      border-radius: 6px;
+      background: #fffbeb;
+      padding: 1.1em 1.4em;
+      display: flex;
+      gap: 1em;
+      align-items: flex-start;
+    }
+    .restore-icon { font-size: 1.5em; line-height: 1; flex-shrink: 0; }
+    .restore-title {
+      font-weight: 700;
+      font-size: 0.95em;
+      color: var(--accent);
+      margin-bottom: 0.35em;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .restore-intro {
+      margin: 0 0 0.5em;
+      font-size: 0.92em;
+      line-height: 1.6;
+    }
+    .restore-list {
+      margin: 0;
+      padding-left: 1.4em;
+      font-size: 0.92em;
+      line-height: 1.8;
+    }
+    .restore-box kbd {
+      background: #e2e8f0;
+      border: 1px solid #cbd5e1;
+      border-radius: 3px;
+      padding: 1px 5px;
+      font-size: 0.88em;
+    }
+    .restore-link { color: var(--accent); text-decoration: underline; }
+    .restore-footnote {
+      margin: 0.6em 0 0;
+      font-size: 0.88em;
+      color: var(--muted);
+    }
+
+    /* ── Code ── */
+    pre {
+      background: #2b2b2b;
+      color: #f0ede4;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.55;
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      overflow-x: auto;
+      margin: 14px 0;
+    }
+    code {
+      font-family: var(--mono);
+      font-size: 0.91em;
+      background: var(--code-bg);
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+    pre code { background: none; padding: 0; font-size: inherit; }
+
+    /* ── Module cards ── */
+    .mc { display: grid; gap: 14px; margin: 18px 0; }
+    .mc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px 20px;
+    }
+    .mc-card .mc-name {
+      font-family: var(--mono);
+      font-size: 0.95rem;
+      font-weight: bold;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .mc-card .mc-role {
+      font-family: var(--sans);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .mc-card p { font-size: 0.92rem; margin-bottom: 0; color: var(--muted); }
+
+    /* ── Tables ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      margin: 16px 0;
+    }
+    th {
+      font-family: var(--sans);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--muted);
+      background: var(--note-bg);
+      padding: 8px 12px;
+      text-align: left;
+      border-bottom: 2px solid var(--border);
+    }
+    td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    td:first-child { font-family: var(--mono); color: var(--accent2); }
+
+    /* ── Output type list ── */
+    .output-list { list-style: none; margin: 14px 0; }
+    .output-list li {
+      display: flex;
+      gap: 12px;
+      align-items: baseline;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .output-list li:last-child { border-bottom: none; }
+    .output-list .tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 1px 6px;
+      white-space: nowrap;
+      color: var(--accent2);
+      flex-shrink: 0;
+    }
+
+    /* ── Footer ── */
+    footer {
+      grid-column: 1 / -1;
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      text-align: center;
+      padding: 18px 24px;
+      line-height: 1.7;
+    }
+    footer a { color: #e0c090; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* ── Beats layout additions ── */
+    .eq-kind {
+      font-family: var(--sans);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+    .kind {
+      display: inline-block;
+      font-family: var(--sans);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      border-radius: 3px;
+      padding: 1px 6px;
+      margin-left: 4px;
+      vertical-align: 1px;
+    }
+    .kind-law { background: #f6dcdc; color: #7a1f1f; border: 1px solid #d9a0a0; }
+    .kind-ode { background: #d9ead3; color: #274e13; border: 1px solid #a8c69a; }
+    .kind-def { background: #e4e4e4; color: #3a3a3a; border: 1px solid #b5b5b5; }
+    .kind-der { background: #dbe8f5; color: #1c3f63; border: 1px solid #a4c0da; }
+    .kind-alg { background: #e6e0f8; color: #3d2c73; border: 1px solid #b7abdd; }
+    .warn {
+      background: #fff6e8;
+      border: 1px solid var(--gold);
+      border-left: 4px solid var(--gold);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 12px 18px;
+      margin: 16px 0;
+      font-family: var(--sans);
+      font-size: 0.91rem;
+      color: var(--muted);
+    }
+    .warn strong { color: var(--accent); }
+    .compare-table th:not(:first-child), .compare-table td:not(:first-child) {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .compare-table td:not(:first-child) { font-family: var(--mono); color: var(--text); }
+    main { min-width: 0; }
+    .eq-block mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+    .table-scroll { overflow-x: auto; max-width: 100%; margin: 16px 0; }
+    .table-scroll table { margin: 0; }
+    .table-scroll:focus { outline: 2px solid var(--gold); outline-offset: 2px; }
+    section ul { margin: 0 0 14px 1.4em; }
+    section ul li, section ol li { margin-bottom: 6px; }
+    section ol { margin: 0 0 14px 1.6em; }
+
+    /* ── Responsive ── */
+    @media (max-width: 720px) {
+      .page-wrap { grid-template-columns: 1fr; }
+      nav { position: relative; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      main { padding: 24px 20px 48px; }
+    }
+  
+
+.activity { margin: 13px 0 17px; padding: 12px 17px; background: var(--note-bg); border-left: 4px solid var(--gold); }
+.activity strong { color: var(--accent); }
+.stage { font-family: var(--sans); color: var(--accent2); font-weight: bold; font-size: .82rem; text-transform: uppercase; letter-spacing: .07em; }
+section ul { margin-left: 1.6em; }
+
+/* Suggested Experiments: common Atmosphere-short card presentation. */
+#experiments .scenario-card {
+  font-size: 16px; line-height: 1.8;
+  background: #ffffff; border: 1px solid #c8bfa0; border-left: 5px solid #a04010;
+  border-radius: 5px; padding: 16px 22px; margin: 0 0 18px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+}
+#experiments .scenario-card h4 {
+  font-family: "Helvetica Neue", Arial, sans-serif; font-size: 0.97rem;
+  font-weight: 700; color: #a04010; margin: 0 0 6px;
+}
+#experiments .scenario-card p {
+  font-family: "Helvetica Neue", Arial, sans-serif; font-size: 0.88rem;
+  color: #5a4a3a; margin-bottom: 6px;
+}
+
+    #experiments .planet-data caption {
+      font-family: var(--sans); font-weight: 700; color: var(--gold);
+      text-align: left; padding: 0 0 10px; caption-side: top;
+    }
+    #experiments .planet-data th[scope="row"] {
+      font-family: var(--sans); font-size: 0.88rem; font-weight: 600;
+      text-transform: none; letter-spacing: normal; color: var(--text);
+      background: transparent; border-bottom: 1px solid var(--border);
+      white-space: nowrap; padding: 1px;
+    }
+    #experiments .planet-data td {
+      font-family: var(--mono); text-align: right; white-space: nowrap;
+      font-variant-numeric: tabular-nums; padding: 1px;
+    }
+    #experiments .planet-data th[scope="col"] { vertical-align: bottom; text-align: right;}
+    #experiments .planet-data-note { font-size: 0.88rem; color: var(--muted); }
+  
+    ol {line-height: 1.2;}
+    .narrow-break { display: block; margin-bottom: 0px; }
+</style>
+<style id="gftgu-common-elements">
+/* Shared Version / Build, Plot tip, License and Footer. */
+main { padding-top: 6px; }
+main > #version_build {
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-size: 11.2px; font-weight: normal; line-height: 1.8;
+  color: #666; margin: 0 0 14px; padding: 0; border: 0;
+  background: transparent; letter-spacing: normal;
+}
+main > p.cursor-tip {
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-size: 16px; font-weight: normal; line-height: 1.8;
+  color: #1c1c1c; margin: 0 0 14px; padding: 0;
+  border: 0; border-radius: 0; background: transparent;
+}
+main > p.cursor-tip strong { font-weight: bold; color: inherit; }
+main > section.gftgu-license {
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-size: 16px; line-height: 1.8; color: #1c1c1c;
+  background: #fdf5e6; margin: 0; padding: 0;
+}
+main > section.gftgu-license h2 {
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-size: 22.4px; font-weight: normal; line-height: 1.8;
+  color: #7b2d00; border-bottom: 2px solid #b5811a;
+  padding: 0 0 6px; margin: 0 0 18px;
+}
+main > section.gftgu-license p { margin: 0 0 14px; }
+main > section.gftgu-license a { color: #551a8b; text-decoration: underline; }
+footer.gftgu-footer {
+  grid-column: 1 / -1; background: #7b2d00; color: #fff;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-size: 12.5px; font-weight: normal; line-height: 1.7;
+  text-align: center; padding: 18px 24px; margin: 0;
+}
+footer.gftgu-footer a { color: #e0c090; text-decoration: none; }
+footer.gftgu-footer a:hover { text-decoration: underline; }
+@media (max-width: 740px) { main { padding-top: 8px; } }
+
+
+.centered-paragraph {text-align: center;}
+</style>
+</head><body>
+<div class="page-wrap">
+<header>
+<div class="badge">Gravity from the Ground Up</div>
+<h1><em>Galileo Weighs Jupiter</em> — Weighing with Orbits, Part 1 of 3</h1>
+<div class="sub">An exercise with real data: the measurements Galileo published in March 1610</div>
+  <div class="sub">
+    Code and Documentation:
+    <a href="https://github.com/tomyee3-org/GFTGUY-Projects"
+       target="_blank">https://github.com/tomyee3-org/GFTGUY-Projects</a><br/>
+  </div>
+</header>
+<nav id="sidebar">
+<div class="nav-label">Overview</div>
+<a href="#description">Description</a>
+<a href="#overview">How to use this session</a>
+<div class="nav-label">Beats</div>
+<a href="#beat0">0 · Three stars that moved</a>
+<a href="#beat1">1 · Catch one moon by hand</a>
+<a href="#beat2">2 · Let the computer look</a>
+<a href="#beat3">3 · One law for four moons?</a>
+<a href="#beat4">4 · Weigh Jupiter</a>
+<a href="#beat5">5 · Why the answer is off</a>
+<a href="#beat6">6 · The same scale, two harder jobs</a>
+<div class="nav-label">Suggested Experiments</div>
+<a href="#experiments">Suggested Experiments</a>
+<div class="nav-label">Reference</div>
+<a href="#parameters">Options</a>
+<a href="#data">About the data</a>
+<a href="#license">License</a>
+</nav>
+<main><p id="version_build">Version 0.3.0 (pilot)</p>
+<p class="cursor-tip"><strong>Plot tip:</strong> Hover your cursor over a graph in the Matplotlib window. Its (x, y) position in the graph’s coordinates appears in the lower right corner of the window.</p>
+
+<section id="description">
+<h2>Description</h2>
+<p>In January 1610 Galileo turned his telescope on Jupiter and saw small stars beside it that changed places from night to night. For two months he wrote down where they were. You will take his numbers, find the moons hidden in them, and use the moons to weigh Jupiter.</p>
+<p>Galileo could not do this himself. Kepler's third law was published nine years later, and Newton's explanation of it came in 1687. The measurements were good enough. What was missing was the theory of gravity.</p>
+<p>The spine of the lesson is one sentence: <em>if you know how far away something orbits and how long it takes, you know the mass it is orbiting.</em></p>
+</section>
+
+<section id="overview"><h2>How to use this session</h2>
+<p>Run each command from the <code>WeighingWithOrbits-Pt1-Jupiter</code> folder with Python 3.10 or later, NumPy and Matplotlib. Answer each numbered activity before you read on, because the next paragraph often gives the answer away. Close each plot window to return to the terminal.</p>
+<p>Distances on the sky are measured as angles. An <strong>arcminute</strong>, written 1′, is one sixtieth of a degree. The full Moon is about 30′ across. All of Jupiter's large moons stay within a patch of sky smaller than that.</p>
+<p>The data file, <code>galileo_1610.csv</code>, opens in any spreadsheet. It gives the date, the side of Jupiter and the distance. It does <em>not</em> say which moon is which, because Galileo did not know.</p>
+</section>
+
+<section id="beat0">
+<h2>Beat 0 · Three stars that moved</h2>
+<p>On 7 January Galileo noticed three small stars near Jupiter, two to the east and one to the west. He took them for ordinary fixed stars and thought little of it. The next night all three were on the west side. He wrote:</p>
+<div class="note">“I therefore waited for the next night with the most intense longing, but I was disappointed of my hope, for the sky was covered with clouds in every direction.”</div>
+<p>Within days he had concluded that the stars were circling Jupiter, and that there were four. From 12 January he recorded their distances from the planet in arcminutes. Look at everything he wrote down.</p>
+<p class="stage">Run</p>
+<pre>python weigh_jupiter.py</pre>
+<p>Time runs down the page. East is on the left, as in Galileo's own sketches. The gold line is Jupiter, and each dot is one moon at one moment. There are 159 dots from 59 sightings.</p>
+<div class="activity"><strong>1. Look.</strong> Which dots seem to belong to one moon swinging slowly from side to side? Trace its path with your finger.</div>
+<div class="activity"><strong>2. Explain.</strong> A moon goes around Jupiter in a circle. Why do we see it move back and forth along a line instead?</div>
+</section>
+
+<section id="beat1">
+<h2>Beat 1 · Catch one moon by hand</h2>
+<p>Only one moon travels farther than about 9′ from Jupiter, so its dots are easy to pick out at the edges of the plot. We see its circle from the side. Its distance from Jupiter therefore rises and falls as a cosine wave.</p>
+<div class="activity"><strong>3. Measure.</strong> Use the right-hand scale, which counts days from the start of January. You can also hover over a dot: the second number in the corner of the window is the day, followed by the date. Estimate the day of each farthest-<em>west</em> position. There are three. Divide the time from the first to the third by two. That is your period.</div>
+<p>Test your estimate. Give the program three numbers: the period in days, the greatest distance in arcminutes, and the day of a farthest-west position. The numbers below are a poor guess; put yours in their place.</p>
+<pre>python weigh_jupiter.py --try 14 11 17</pre>
+<p>The program draws your moon's path and colours every dot within 2′ of it. Why 2′? Galileo said his method was good to “one or two minutes.”</p>
+<div class="activity"><strong>4. Improve.</strong> The poor guess comes within 2′ of a dot in 25 of the 59 sightings. Change one number at a time. How high can you get?</div>
+<div class="activity"><strong>5. Question.</strong> Even a perfect curve will not reach 59. Give two reasons why Galileo might have no distance for this moon on a given night.</div>
+</section>
+
+<section id="beat2">
+<h2>Beat 2 · Let the computer look</h2>
+<p>You found the slow outer moon by eye. The inner moons are harder, because they go round quickly and their dots overlap. The computer can do exactly what you did, thousands of times: guess a period, a reach and a starting day, and score how many sightings the guess explains.</p>
+<pre>python weigh_jupiter.py --find 1
+python weigh_jupiter.py --find 1 --score</pre>
+<p>The second command plots the best score for each trial period. One period stands well above the rest. Now set aside the dots that belong to this moon and search the remainder, again and again.</p>
+<pre>python weigh_jupiter.py --find 4
+python weigh_jupiter.py --find 4 --score</pre>
+<p>The program calls the moons A, B, C and D, from the widest swing to the narrowest. In the printed table, <strong>reach</strong> is the greatest distance from Jupiter and <strong>typical miss</strong> is how far the dots lie from the curve.</p>
+<div class="activity"><strong>6. Record.</strong> Write down the four periods. Compare the typical miss with Galileo's own estimate of his accuracy.</div>
+<div class="activity"><strong>7. Notice.</strong> Divide each period by the next shorter one. Two of the three ratios are very close to a whole number. Which moons are involved?</div>
+<p>In his book Galileo offered a period for the outermost moon only: about half a month. He asked other astronomers to work out the rest. You have just done it with the numbers he gave them.</p>
+</section>
+
+<section id="beat3">
+<h2>Beat 3 · One law for four moons?</h2>
+<p>For anything orbiting the same central mass, Kepler's third law links the period \(P\) to the orbit's radius \(a\):</p>
+<div class="eq"><div class="eq-kind">Law</div>\[ P^2 \propto a^3 \qquad\text{so}\qquad P \propto a^{1.5} \]</div>
+<p>A curve is hard to test by eye, but a straight line is easy. Logarithms turn this curve into a line. The <strong>logarithm</strong> (log) of a number is the power of ten that gives it: the log of 10 is 1, and the log of 100 is 2. Take the log of both sides, and Kepler's law becomes</p>
+<div class="eq"><div class="eq-kind">Law</div>\[ \log P = 1.5\,\log a + \text{constant} \]</div>
+<p>So if we plot log \(P\) against log \(a\), the moons should fall on a straight line with slope 1.5.</p>
+<div class="activity"><strong>8. Predict.</strong> Moon A takes 4.7 times as long as moon C to go round. How many times larger should its orbit be, if Kepler's law holds?</div>
+<pre>python weigh_jupiter.py --weigh</pre>
+<p>Both axes show logs. The label beside each moon gives its actual period in days and orbit radius in arcminutes. One unit is the same length on both axes, so a line with slope 1.5 really does climb 1.5 cm for every 1 cm across.</p>
+<div class="activity"><strong>9. Measure.</strong> Hover over moon D and then moon A, and write down the two numbers in brackets for each. Divide the difference in log period by the difference in log radius. Does your slope match the one the program gives for the solid line? How does it compare with 1.5?</div>
+<p>The four points do lie close to a straight line, but its slope is 1.24. Something is wrong. Either Kepler's law fails at Jupiter, or the measurements mislead us in some regular way. Before blaming the law, look harder at the measurements.</p>
+<p>On 8 February Galileo wrote that one moon was “only distant 10″” from Jupiter, or 10 arcseconds, which is one sixth of an arcminute. Yet Jupiter's disc that night was about 42 arcseconds across.</p>
+<div class="activity"><strong>10. Deduce.</strong> Could that distance have been measured from the <em>centre</em> of Jupiter? Where must Galileo have been measuring from? Which moon's orbit would this affect most, as a fraction of its size?</div>
+</section>
+
+<section id="beat4">
+<h2>Beat 4 · Weigh Jupiter</h2>
+<p>Galileo recorded the gap between each moon and the <em>edge</em> of Jupiter. The orbit's radius runs from the <em>centre</em>, so we must add half the width of the disc. In his telescope the bright disc looked about 1′ wide, so add 0.5′ to every gap.</p>
+<pre>python weigh_jupiter.py --weigh --edge 0.5</pre>
+<p>The slope rises to 1.41, much closer to 1.5. Now for the mass. Newton showed what fixes the constant in Kepler's law:</p>
+<div class="eq"><div class="eq-kind">Law</div>\[ M = \frac{4\pi^2 a^3}{G P^2} \]</div>
+<p>There is a neat way to avoid \(G\) altogether. The Earth orbits the Sun at 1 astronomical unit (AU) in 1 year. Divide the formula for Jupiter's moon by the same formula for the Earth, and everything cancels except</p>
+<div class="eq"><div class="eq-kind">Working form</div>\[ \frac{M_{\rm Jupiter}}{M_{\rm Sun}} = \frac{(a\ \text{in AU})^3}{(P\ \text{in years})^2} \]</div>
+<p>To turn an angle into a distance, we need to know how far away Jupiter was. On average over these two months it was 4.66 AU from the Earth. An angle of 1′ at that distance spans \(4.66/3438 = 0.001356\) AU, because there are 3438 arcminutes in one radian.</p>
+<div class="activity"><strong>11. Calculate.</strong> Take moon B: reach 6.92′ and period 7.137 days. Find its orbit radius in AU, then Jupiter's mass in Suns. Check your answer against the program's table.</div>
+<div class="activity"><strong>12. Compare.</strong> Look at the four masses before and after adding 0.5′. Four different moons are weighing the same planet. Which set of answers do you trust more, and why?</div>
+</section>
+
+<section id="beat5">
+<h2>Beat 5 · Why the answer is off</h2>
+<p>Moons A and B now agree almost perfectly. They say that Jupiter has 1/463 of the Sun's mass. The modern value is 1/1047. Our four moons agree with each other fairly well, and together they give about <em>twice</em> the right answer.</p>
+<p>Here is an uncomfortable fact. Before we corrected the edge, the typical mass was only 1.36 times too large. The better analysis gave the worse answer.</p>
+<div class="activity"><strong>13. Think.</strong> How can fixing a real mistake move an answer farther from the truth? What does this say about judging a method only by whether it gives the expected number?</div>
+<p>Look at the last table the program prints. The periods are right to within about 0.6 percent. The orbit radii are about 20 to 30 percent too large, and all in the same direction. Galileo timed the moons well, but his angles were stretched.</p>
+<div class="activity"><strong>14. Calculate.</strong> If every radius is 1.3 times too large, by what factor is the mass too large? Suppose instead that every <em>period</em> were 1.3 times too long. What would happen to the mass?</div>
+<p>Can we find the stretch without looking up the answer? Jupiter itself offers a ruler. Galileo seems to have taken its disc to be about 1′ wide. Modern values for those same nights average 0.70′. If he stretched everything by the same amount, multiplying by 0.70 should undo it.</p>
+<pre>python weigh_jupiter.py --weigh --edge 0.5 --scale 0.7</pre>
+<p>Now the mass comes out at 0.70 of the modern value: too small instead of too large. So his wide gaps were not stretched by quite as much as the disc. One likely reason is glare, which makes a small bright disc look bigger than it is but does not move the moons.</p>
+<div class="activity"><strong>15. Conclude.</strong> Write one honest sentence that states Jupiter's mass, as a fraction of the Sun's, from Galileo's data. Include a range.</div>
+</section>
+
+<section id="beat6">
+<h2>Beat 6 · The same scale, two harder jobs</h2>
+<p>You have weighed a planet from nearly 700 million kilometres away by watching something go around it. Nothing in the method required us to <em>see</em> Jupiter. We needed only the size of an orbit and the time it takes.</p>
+<p>That is how astronomers weigh things that give off no light. The two other parts of this series use the same working formula:</p>
+<div class="table-scroll"><table>
+<tr><th>Part</th><th>What we watch</th><th>Orbit size</th><th>Period</th><th>What we weigh</th></tr>
+<tr><td>1</td><td>Moon B of Jupiter</td><td>0.0094 AU</td><td>7.1 days</td><td>Jupiter</td></tr>
+<tr><td>2</td><td>An ordinary-looking star, with nothing visible beside it</td><td>16.5 AU</td><td>11.6 years</td><td>An unseen companion</td></tr>
+<tr><td>3</td><td>The star S2, at the centre of the Milky Way</td><td>about 1000 AU</td><td>about 16 years</td><td>Whatever lies at the centre</td></tr>
+</table></div>
+<div class="activity"><strong>16. Look ahead.</strong> Use the working formula to estimate the total mass in Parts 2 and 3. What could be that heavy and give off no light?</div>
+</section>
+
+<section id="experiments">
+<h2>Suggested Experiments</h2>
+<div class="scenario-card" id="exp1"><h4>1. Is the moon real?</h4>
+<p>A computer told to find a moon will always find something. Scramble the dates so that no real orbit can survive, and search again:</p>
+<pre>python weigh_jupiter.py --find 1 --shuffle 1</pre>
+<p>Compare the best search score with the score from the true dates, 34.6. Try seeds 2 to 6 as well. The false moons often have a period very close to 2.00 days. What was it about Galileo's nightly routine that makes this period so easy to fake?</p></div>
+<div class="scenario-card" id="exp2"><h4>2. When two moons became one</h4>
+<p>On 24 January, at the sixth hour after sunset, Galileo saw only two moons. He suspected that two others seen earlier that evening “had come together, and appeared as one.” Run <code>--find 4</code> and look just below January day 25. Which two paths cross near 3′ east? Modern calculations put those two moons in almost exactly the same place at that hour.</p></div>
+<div class="scenario-card" id="exp3"><h4>3. Test the edge correction</h4>
+<p>Run <code>--weigh</code> with <code>--edge</code> set to 0, 0.2, 0.35, 0.5, 0.65 and 0.8. For each, record the slope and the four masses. Which value brings the slope closest to 1.5? Is it fair to choose the value that gives the slope you wanted?</p></div>
+<div class="scenario-card" id="exp4"><h4>4. How dense is Jupiter?</h4>
+<p>Measure the orbit in units of Jupiter's own radius \(R\), and the distance to Jupiter cancels. The average density depends only on the period and that ratio: \(\rho = \dfrac{3\pi}{G P^2}\left(\dfrac{a}{R}\right)^3\). Use moon B from the <code>--edge 0.5</code> run, with \(R\) = 0.5′. Compare your answer with water (1000 kg/m³) and with the Earth (5510 kg/m³). What kind of planet is Jupiter?</p></div>
+<div class="scenario-card" id="exp5"><h4>5. Jupiter was moving away</h4>
+<p>Between January and March the distance to Jupiter grew from 4.33 to 5.03 AU. By what percentage should every swing have shrunk on the sky? Look at the outermost moon's farthest positions, early and late. Can you see the effect in Galileo's data? Should you expect to?</p></div>
+<div class="scenario-card" id="exp6"><h4>6. Build the orbit</h4>
+<p>If you have the <strong>Orbit</strong> program, run one of these moons, Ganymede, around a Jupiter of the modern mass:</p>
+<pre>python main.py --xInit 1.0704e9 --vxInit 0 --vyInit 10880 --k 1.267e17 --dt0 1000</pre>
+<p>Convert the Keplerian period from seconds to days and compare it with moon B. Then change <code>--k</code> to 2.60e17, the value your <code>--edge 0.5</code> mass implies, and leave everything else alone. What happens to the orbit, and why?</p></div>
+</section>
+
+<section id="parameters">
+<h2>Options</h2>
+<div class="table-scroll"><table>
+<tr><th>Option</th><th>Meaning</th></tr>
+<tr><td>(none)</td><td>Plot Galileo's log.</td></tr>
+<tr><td>--try PERIOD REACH DAY</td><td>Test your own moon: period in days, greatest distance in arcminutes, and the January day number of a farthest-west position.</td></tr>
+<tr><td>--find N</td><td>Search for 1 to 4 moons.</td></tr>
+<tr><td>--score</td><td>With <code>--find</code>, plot the search scores.</td></tr>
+<tr><td>--shuffle SEED</td><td>With <code>--find</code>, scramble the dates first.</td></tr>
+<tr><td>--weigh</td><td>Find four moons, test Kepler's third law and calculate Jupiter's mass.</td></tr>
+<tr><td>--edge E</td><td>Add E arcminutes to every gap (0 to 1.5; default 0).</td></tr>
+<tr><td>--scale S</td><td>Then multiply every distance by S (default 1).</td></tr>
+<tr><td>--save FILE</td><td>Save the figure instead of showing it.</td></tr>
+<tr><td>--csv FILE</td><td>With <code>--find</code> or <code>--weigh</code>, save the results.</td></tr>
+</table></div>
+</section>
+
+<section id="data">
+<h2>About the data</h2>
+<p>The distances come from Galileo Galilei, <em>Sidereus Nuncius</em> (Venice, 1610), in the English translation by Edward Stafford Carlos, <em>The Sidereal Messenger</em> (London, 1880). Both are in the public domain. The full translation is free at <a href="https://www.gutenberg.org/ebooks/46036" target="_blank">Project Gutenberg, no. 46036</a>.</p>
+<ul>
+<li>Only distances that Galileo stated are included. Where he gave the spacing between two moons, the spacings have been added up from Jupiter outward. His first four nights have sketches but no distances in arcminutes.</li>
+<li>He counted hours from sunset. These have been converted to dates using the calculated time of sunset at Padua. For five sightings he gave no hour. The first hour is assumed for those, and the file marks them “no” under <code>hour_stated</code>.</li>
+<li>For the sixth hour of 24 January the 1880 translation says the farther moon was 2′ beyond the nearer one. Galileo's Latin says 8′, and 8′ is used here.</li>
+</ul>
+<p>Modern periods and orbit sizes are printed only for comparison. The search does not use them. For a professional study of the same observations, see A. Longhin, <a href="https://arxiv.org/abs/2503.12543" target="_blank">“A quantitative analysis of Galilei's observations of Jupiter satellites from the Sidereus Nuncius”</a> (2025), which is also the source for the 1′ size Galileo gave to Jupiter's disc.</p>
+</section>
+
+<section id="license" class="gftgu-license">
+    <h2>License</h2>
+    <p>WeighJupiter is an original supplemental Python investigation proposed for use with Bernard Schutz's <em>Gravity from the Ground Up</em>. 
+	It is distributed under the 
+	<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" 
+	rel="noopener noreferrer">Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)</a> license.</p>
+  </section>
+</main><footer class="gftgu-footer">
+  <em>Gravity from the Ground Up</em> &middot; 
+  Bernard Schutz © 2003 (Cambridge University Press) &middot;
+  Python programs © 2024&ndash;2026 Thomas Yee &middot;
+  <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> &middot;
+</footer></div><script>
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('nav a');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(a => a.classList.remove('active'));
+        const hit = document.querySelector(`nav a[href="#${entry.target.id}"]`);
+        if (hit) hit.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-15% 0px -70% 0px' });
+  sections.forEach(s => observer.observe(s));
+</script>
+</body></html>
