@@ -109,6 +109,28 @@ def test_kepler_line_is_drawn_with_a_true_slope(raw, size):
     plt.close("all")
 
 
+def test_first_moon_colour_stands_out_from_black():
+    from matplotlib.colors import to_rgb
+    # Linear RGB as seen with normal vision and with no red, green or blue
+    # cones (Machado, Oliveira and Fernandes 2009).
+    views = [np.eye(3),
+             [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216],
+              [-0.003882, -0.048116, 1.051998]],
+             [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413],
+              [-0.011820, 0.042940, 0.968881]],
+             [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602],
+              [0.004733, 0.691367, 0.303900]]]
+
+    def brightness(colour, view):
+        c = np.array(to_rgb(colour))
+        c = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+        return np.clip(view @ c, 0, 1) @ [0.2126, 0.7152, 0.0722]
+
+    for view in map(np.array, views):
+        dot, ink = (brightness(c, view) for c in (w.COLOURS[0], w.INK))
+        assert (dot + 0.05) / (ink + 0.05) > 4.0
+
+
 def test_calendar_date():
     assert [w.calendar_date(d) for d in (12.7, 31.9, 32.0, 59.9, 60.0)] == [
         "Jan 12", "Jan 31", "Feb 1", "Feb 28", "Mar 1"]

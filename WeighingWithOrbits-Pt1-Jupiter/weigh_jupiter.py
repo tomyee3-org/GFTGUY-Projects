@@ -28,7 +28,7 @@ from pathlib import Path
 
 import numpy as np
 
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 DATA_FILE = Path(__file__).resolve().parent / "galileo_1610.csv"
 
 DAYS_PER_YEAR = 365.25
@@ -204,7 +204,9 @@ def find_moons(sighting, day, position, count, scale):
 # --------------------------------------------------------------- plots
 
 INK, MUTED, GRID = "#1c1c1c", "#6b6257", "#e4ddcd"
-COLOURS = ("#2a78d6", "#eb6834", "#1baa7a", "#8f2d8f")
+# The first colour is much lighter than black, so it stands out from the black
+# dots for readers with any common form of colour blindness.
+COLOURS = ("#eb6834", "#2a78d6", "#1baa7a", "#8f2d8f")
 MARKERS = ("o", "s", "^", "D")
 
 
@@ -247,7 +249,7 @@ def draw_log(plt, day, position, label=None, moons=(), title="", names=LABELS):
         ax.plot(swing(t, *moon), t, color=COLOURS[n], linewidth=1.3, alpha=0.75)
         mine = label == n
         ax.plot(position[mine], day[mine], MARKERS[n], color=COLOURS[n],
-                markersize=6, markeredgecolor="white", markeredgewidth=0.6,
+                markersize=7, markeredgecolor="white", markeredgewidth=0.6,
                 label=f"moon {names[n]}: {moon[0]:.2f} days")
     limit = 1.08 * max([np.abs(position).max()] + [m[1] for m in moons])
     ax.set_xlim(-limit, limit)
