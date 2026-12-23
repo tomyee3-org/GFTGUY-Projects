@@ -22,12 +22,13 @@ from __future__ import annotations
 
 import argparse
 import csv
+import datetime
 import math
 from pathlib import Path
 
 import numpy as np
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 DATA_FILE = Path(__file__).resolve().parent / "galileo_1610.csv"
 
 DAYS_PER_YEAR = 365.25
@@ -215,6 +216,20 @@ def style(ax):
     ax.tick_params(colors=MUTED)
 
 
+def show_cursor(ax, note=lambda x, y: ""):
+    """Show both coordinates under the cursor.
+
+    Axes with custom tick labels otherwise report a blank coordinate.
+    """
+    ax.format_coord = lambda x, y: f"(x, y) = ({x:.2f}, {y:.2f}){note(x, y)}"
+
+
+def calendar_date(january_day):
+    """Turn a January day number into a date, for example 32.5 into 'Feb 1'."""
+    date = datetime.date(1609, 12, 31) + datetime.timedelta(math.floor(january_day))
+    return f"{date:%b} {date.day}"
+
+
 def draw_log(plt, day, position, label=None, moons=(), title="", names=LABELS):
     """Time runs down the page and east is on the left, as in Galileo's book."""
     fig, ax = plt.subplots(figsize=(7.2, 9.0), layout="constrained")
@@ -243,6 +258,7 @@ def draw_log(plt, day, position, label=None, moons=(), title="", names=LABELS):
     right.set_ylabel("January day number (Feb 1 = 32)", color=MUTED)
     right.tick_params(colors=MUTED)
     ax.set_xlabel("east  ←   distance from Jupiter (arcminutes)   →  west")
+    show_cursor(ax, lambda x, y: f"  {calendar_date(y)}")
     ax.set_title(title, loc="left", fontsize=12)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.07), frameon=False,
               ncols=3 if len(moons) != 4 else 2)
@@ -267,6 +283,7 @@ def draw_search(plt, searches):
                     textcoords="offset points")
         ax.set_ylim(0, scores.max() * 1.18)
         ax.set_ylabel("score")
+        show_cursor(ax)
     ax.set_xscale("log")
     ax.set_xticks([1.5, 2, 3, 4, 5, 7, 10, 15, 20],
                   ["1.5", "2", "3", "4", "5", "7", "10", "15", "20"])
@@ -298,6 +315,7 @@ def draw_kepler(plt, periods, radii, slope, intercept):
     ax.set_xlim(r[0], r[-1])
     ax.set_xlabel("orbit radius (arcminutes)")
     ax.set_ylabel("period (days)")
+    show_cursor(ax)
     ax.set_title("Period against orbit size, from Galileo's measurements",
                  loc="left", fontsize=12)
     ax.legend(frameon=False, loc="upper left")
