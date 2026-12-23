@@ -28,7 +28,7 @@ from pathlib import Path
 
 import numpy as np
 
-VERSION = "0.1.1"
+VERSION = "0.2.0"
 DATA_FILE = Path(__file__).resolve().parent / "galileo_1610.csv"
 
 DAYS_PER_YEAR = 365.25
@@ -216,12 +216,13 @@ def style(ax):
     ax.tick_params(colors=MUTED)
 
 
-def show_cursor(ax, note=lambda x, y: ""):
+def show_cursor(ax, note=lambda x, y: "", places=2):
     """Show both coordinates under the cursor.
 
     Axes with custom tick labels otherwise report a blank coordinate.
     """
-    ax.format_coord = lambda x, y: f"(x, y) = ({x:.2f}, {y:.2f}){note(x, y)}"
+    ax.format_coord = lambda x, y: (
+        f"(x, y) = ({x:.{places}f}, {y:.{places}f}){note(x, y)}")
 
 
 def calendar_date(january_day):
@@ -294,30 +295,56 @@ def draw_search(plt, searches):
     return fig
 
 
-def draw_kepler(plt, periods, radii, slope, intercept):
-    fig, ax = plt.subplots(figsize=(7.2, 5.4), layout="constrained")
+def draw_kepler(plt, periods, radii, slope, intercept, layout="axes"):
+    """Plot log period against log radius, with equal scales on both axes.
+
+    layout "axes" adds matching scales in days and arcminutes; layout
+    "labels" writes each moon's period and radius beside its marker.
+    """
+    x, y = np.log10(radii), np.log10(periods)
+    fig, ax = plt.subplots(figsize=(7.2, 7.4), layout="constrained")
     style(ax)
-    r = np.geomspace(radii.min() * 0.8, radii.max() * 1.25, 50)
-    middle_r = np.exp(np.log(radii).mean())
-    middle_p = np.exp(np.log(periods).mean())
-    ax.loglog(r, middle_p * (r / middle_r) ** 1.5, "--", color=MUTED,
-              linewidth=1.6, label="Kepler's third law: slope 1.5")
-    ax.loglog(r, np.exp(intercept) * r**slope, color=INK, linewidth=1.4,
-              label=f"best line through the points: slope {slope:.2f}")
+    line = np.array([x.min() - 0.34, x.max() + 0.32])
+    ax.plot(line, y.mean() + 1.5 * (line - x.mean()), "--", color=MUTED,
+            linewidth=1.6, label="Kepler's third law: slope 1.5")
+    ax.plot(line, slope * line + intercept / math.log(10.0), color=INK,
+            linewidth=1.4,
+            label=f"best line through the points: slope {slope:.2f}")
     for n in range(4):
-        ax.loglog(radii[n], periods[n], MARKERS[n], color=COLOURS[n],
-                  markersize=10, markeredgecolor="white")
-        ax.annotate(f"moon {LABELS[n]}", (radii[n], periods[n]),
-                    xytext=(10, -10), textcoords="offset points", color=INK)
-    ax.set_xticks([2, 3, 4, 6, 8, 10, 14], "2 3 4 6 8 10 14".split())
-    ax.set_yticks([1.5, 2, 3, 5, 10, 20], "1.5 2 3 5 10 20".split())
-    ax.minorticks_off()
-    ax.set_xlim(r[0], r[-1])
-    ax.set_xlabel("orbit radius (arcminutes)")
-    ax.set_ylabel("period (days)")
-    show_cursor(ax)
-    ax.set_title("Period against orbit size, from Galileo's measurements",
-                 loc="left", fontsize=12)
+        ax.plot(x[n], y[n], MARKERS[n], color=COLOURS[n], markersize=10,
+                markeredgecolor="white")
+        text = f"moon {LABELS[n]}"
+        if layout == "labels":
+            text += f"\n{periods[n]:.2f} days, {radii[n]:.1f}\u2032"
+        # The innermost moon's label goes to the left, clear of both lines.
+        inner = n == 3
+        ax.annotate(text, (x[n], y[n]), textcoords="offset points", color=INK,
+                    xytext=(-12, 4) if inner else (14, -8),
+                    ha="right" if inner else "left",
+                    va="bottom" if inner else "top")
+    ax.set_xlim(line)
+    ax.set_ylim(y.min() - 0.2, y.max() + 0.38)
+    ax.set_aspect("equal", adjustable="box")
+    ax.xaxis.set_major_locator(plt.MultipleLocator(0.2))
+    ax.yaxis.set_major_locator(plt.MultipleLocator(0.2))
+    ax.set_xlabel("log of orbit radius (radius in arcminutes)")
+    ax.set_ylabel("log of period (period in days)")
+    if layout == "axes":
+        convert = (lambda v: 10.0**v,
+                   lambda v: np.log10(np.maximum(v, 1e-9)))
+        top = ax.secondary_xaxis("top", functions=convert)
+        right = ax.secondary_yaxis("right", functions=convert)
+        ticks = np.array([1, 1.5, 2, 3, 4, 6, 8, 10, 15, 20, 30])
+        for scale, axis, (low, high) in ((top, top.xaxis, ax.get_xlim()),
+                                         (right, right.yaxis, ax.get_ylim())):
+            inside = ticks[(np.log10(ticks) > low) & (np.log10(ticks) < high)]
+            axis.set_ticks(inside, [f"{t:g}" for t in inside])
+            axis.set_minor_locator(plt.NullLocator())
+            scale.tick_params(colors=MUTED)
+        top.set_xlabel("orbit radius (arcminutes)", color=MUTED)
+        right.set_ylabel("period (days)", color=MUTED)
+    show_cursor(ax, lambda u, v: f"  {10.0**u:.2f}\u2032, {10.0**v:.2f} days", 3)
+    ax.set_title("Period against orbit size", loc="left", fontsize=12)
     ax.legend(frameon=False, loc="upper left")
     return fig
 
@@ -359,6 +386,9 @@ def build_parser():
                    help="scramble the dates before searching (a fairness test)")
     p.add_argument("--score", action="store_true",
                    help="with --find, plot the search scores, not the log")
+    p.add_argument("--layout", choices=("axes", "labels"),
+                   help="with --weigh: 'axes' (default) adds scales in days and "
+                        "arcminutes, 'labels' writes the values at each moon")
     p.add_argument("--save", metavar="FILE", help="save the figure to a file")
     p.add_argument("--csv", metavar="FILE",
                    help="with --find or --weigh, save the results as CSV")
@@ -373,6 +403,8 @@ def main(argv=None):
         parser.error("--score needs --find")
     if args.shuffle is not None and (args.shuffle < 0 or not args.find):
         parser.error("--shuffle needs --find and a seed of 0 or more")
+    if args.layout and not args.weigh:
+        parser.error("--layout needs --weigh")
     if args.csv and not (args.find or args.weigh):
         parser.error("--csv needs --find or --weigh")
 
@@ -427,7 +459,7 @@ def main(argv=None):
                  "reach_arcmin": round(f[0][1], 3)}
                 for n, f in enumerate(fits)]
         if args.weigh:
-            fig = weigh(plt, fits, rows)
+            fig = weigh(plt, fits, rows, args.layout or "axes")
         elif args.score:
             fig = draw_search(plt, searches)
         else:
@@ -451,7 +483,7 @@ def main(argv=None):
         plt.show()
 
 
-def weigh(plt, fits, rows):
+def weigh(plt, fits, rows, layout):
     periods = np.array([f[0][0] for f in fits])
     radii = np.array([f[0][1] for f in fits])
     slope, intercept = np.polyfit(np.log(radii), np.log(periods), 1)
@@ -477,7 +509,7 @@ def weigh(plt, fits, rows):
         name, period, km = MODERN[key]
         print(f"  {key}   {name:9s}  {periods[n]:7.3f}  {period:7.3f}         "
               f"{radius_au[n] * KM_PER_AU / km:.2f}")
-    return draw_kepler(plt, periods, radii, slope, intercept)
+    return draw_kepler(plt, periods, radii, slope, intercept, layout)
 
 
 if __name__ == "__main__":
