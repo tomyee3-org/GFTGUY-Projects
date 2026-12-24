@@ -23,6 +23,16 @@ def test_data_file_is_complete():
     assert position.max() == 14.0 and position.min() == -12.0
 
 
+def test_distances_that_differ_from_the_1880_text():
+    # The 1610 Latin gives 8' (24 January) and 30" (13 February), where the
+    # 1880 English text misprints 2' and 3".
+    sighting, _, position = w.load(0.0, 1.0)
+    assert sorted(position[sighting == 15]) == [-11.0, -3.0]
+    assert sorted(position[sighting == 38]) == [-6.0, -2.0, 3.5, 4.0]
+    # On 2 March the second moon was 30" nearer to Jupiter than the first.
+    assert sorted(position[sighting == 58]) == [-7.0, -6.5, 2.0]
+
+
 def test_edge_and_scale_act_on_distance_not_sign():
     plain = w.load(0.0, 1.0)[2]
     moved = w.load(0.5, 0.7)[2]
@@ -149,6 +159,6 @@ def test_bad_input_is_refused(bad):
 def test_weigh_saves_figure_and_csv(tmp_path, capsys):
     w.main(["--weigh", "--edge", "0.5", "--save", str(tmp_path / "k.png"),
             "--csv", str(tmp_path / "k.csv")])
-    assert "1/511 of the Sun" in capsys.readouterr().out
+    assert "1/516 of the Sun" in capsys.readouterr().out
     assert (tmp_path / "k.png").stat().st_size > 10_000
     assert len((tmp_path / "k.csv").read_text().splitlines()) == 5

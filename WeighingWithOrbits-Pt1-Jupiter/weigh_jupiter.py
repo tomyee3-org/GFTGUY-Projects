@@ -28,7 +28,7 @@ from pathlib import Path
 
 import numpy as np
 
-VERSION = "0.3.1"
+VERSION = "0.4.0"
 DATA_FILE = Path(__file__).resolve().parent / "galileo_1610.csv"
 
 DAYS_PER_YEAR = 365.25

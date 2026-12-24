@@ -544,7 +544,7 @@ footer.gftgu-footer a:hover { text-decoration: underline; }
 <a href="#data">About the data</a>
 <a href="#license">License</a>
 </nav>
-<main><p id="version_build">Version 0.3.1 (pilot)</p>
+<main><p id="version_build">Version 0.4.0 (pilot)</p>
 <p class="cursor-tip"><strong>Plot tip:</strong> Hover your cursor over a graph in the Matplotlib window. Its (x, y) position in the graph’s coordinates appears in the lower right corner of the window.</p>
 
 <section id="description">
@@ -622,14 +622,14 @@ python weigh_jupiter.py --find 4 --score</pre>
 <p>There is a neat way to avoid \(G\) altogether. The Earth orbits the Sun at 1 astronomical unit (AU) in 1 year. Divide the formula for Jupiter's moon by the same formula for the Earth, and everything cancels except</p>
 <div class="eq"><div class="eq-kind">Working form</div>\[ \frac{M_{\rm Jupiter}}{M_{\rm Sun}} = \frac{(a\ \text{in AU})^3}{(P\ \text{in years})^2} \]</div>
 <p>To turn an angle into a distance, we need to know how far away Jupiter was. On average over these two months it was 4.66 AU from the Earth. An angle of 1′ at that distance spans \(4.66/3438 = 0.001356\) AU, because there are 3438 arcminutes in one radian.</p>
-<div class="activity"><strong>11. Calculate.</strong> Take moon B: reach 6.92′ and period 7.137 days. Find its orbit radius in AU, then Jupiter's mass in Suns. Check your answer against the program's table.</div>
+<div class="activity"><strong>11. Calculate.</strong> Take moon B: reach 6.87′ and period 7.136 days. Find its orbit radius in AU, then Jupiter's mass in Suns. Check your answer against the program's table.</div>
 <div class="activity"><strong>12. Compare.</strong> Look at the four masses before and after adding 0.5′. Four different moons are weighing the same planet. Which set of answers do you trust more, and why?</div>
 </section>
 
 <section id="beat5">
 <h2>Beat 5 · Why the answer is off</h2>
-<p>Moons A and B now agree almost perfectly. They say that Jupiter has 1/463 of the Sun's mass. The modern value is 1/1047. Our four moons agree with each other fairly well, and together they give about <em>twice</em> the right answer.</p>
-<p>Here is an uncomfortable fact. Before we corrected the edge, the typical mass was only 1.36 times too large. The better analysis gave the worse answer.</p>
+<p>Moons A and B now agree closely. They say that Jupiter has 1/463 and 1/472 of the Sun's mass. The modern value is 1/1047. Our four moons agree with each other fairly well, and together they give about <em>twice</em> the right answer.</p>
+<p>Here is an uncomfortable fact. Before we corrected the edge, the typical mass was only 1.35 times too large. The better analysis gave the worse answer.</p>
 <div class="activity"><strong>13. Think.</strong> How can fixing a real mistake move an answer farther from the truth? What does this say about judging a method only by whether it gives the expected number?</div>
 <p>Look at the last table the program prints. The periods are right to within about 0.6 percent. The orbit radii are about 20 to 30 percent too large, and all in the same direction. Galileo timed the moons well, but his angles were stretched.</p>
 <div class="activity"><strong>14. Calculate.</strong> If every radius is 1.3 times too large, by what factor is the mass too large? Suppose instead that every <em>period</em> were 1.3 times too long. What would happen to the mass?</div>
@@ -645,7 +645,7 @@ python weigh_jupiter.py --find 4 --score</pre>
 <p>That is how astronomers weigh things that give off no light. The two other parts of this series use the same working formula:</p>
 <div class="table-scroll"><table>
 <tr><th>Part</th><th>What we watch</th><th>Orbit size</th><th>Period</th><th>What we weigh</th></tr>
-<tr><td>1</td><td>Moon B of Jupiter</td><td>0.0094 AU</td><td>7.1 days</td><td>Jupiter</td></tr>
+<tr><td>1</td><td>Moon B of Jupiter</td><td>0.0093 AU</td><td>7.1 days</td><td>Jupiter</td></tr>
 <tr><td>2</td><td>An ordinary-looking star, with nothing visible beside it</td><td>16.5 AU</td><td>11.6 years</td><td>An unseen companion</td></tr>
 <tr><td>3</td><td>The star S2, at the centre of the Milky Way</td><td>about 1000 AU</td><td>about 16 years</td><td>Whatever lies at the centre</td></tr>
 </table></div>
@@ -657,7 +657,7 @@ python weigh_jupiter.py --find 4 --score</pre>
 <div class="scenario-card" id="exp1"><h4>1. Is the moon real?</h4>
 <p>A computer told to find a moon will always find something. Scramble the dates so that no real orbit can survive, and search again:</p>
 <pre>python weigh_jupiter.py --find 1 --shuffle 1</pre>
-<p>Compare the best search score with the score from the true dates, 34.6. Try seeds 2 to 6 as well. The false moons often have a period very close to 2.00 days. What was it about Galileo's nightly routine that makes this period so easy to fake?</p></div>
+<p>Compare the best search score with the score from the true dates, 34.8. Try seeds 2 to 6 as well. The false moons often have a period very close to 2.00 days. What was it about Galileo's nightly routine that makes this period so easy to fake?</p></div>
 <div class="scenario-card" id="exp2"><h4>2. Merged and missing moons</h4>
 <p>On 24 January, at the sixth hour after sunset, Galileo saw only two moons. He suspected that two others seen earlier that evening “had come together, and appeared as one.” Run <code>--find 4</code>. Click the magnifying glass in the plot window, then drag a box across the full width of the plot from January day 20 to day 30. Dots on the same horizontal line now belong to the same sighting. (The home button brings back the whole plot.) Look just before day 25. Which two paths cross near 3′ east? Modern calculations put those two moons in almost exactly the same place at that hour.</p>
 <p>Only 13 of the 59 sightings show all four moons. Zoom in on other parts of the log and find three sightings with fewer than four dots. Use the curves to judge where each absent moon should have been. Then choose the likeliest reason: it had merged with another moon, it was in front of or behind Jupiter, or it was close to the planet and lost in its glare. If none of these fits, check whether Galileo had already looked earlier that night. When he looked again, he sometimes wrote down only what had changed.</p>
@@ -671,7 +671,7 @@ python weigh_jupiter.py --find 4 --score</pre>
 <div class="scenario-card" id="exp6"><h4>6. Build the orbit</h4>
 <p>If you have the <strong>Orbit</strong> program, run one of these moons, Ganymede, around a Jupiter of the modern mass:</p>
 <pre>python main.py --xInit 1.0704e9 --vxInit 0 --vyInit 10880 --k 1.267e17 --dt0 1000</pre>
-<p>Convert the Keplerian period from seconds to days and compare it with moon B. Then change <code>--k</code> to 2.60e17, the value your <code>--edge 0.5</code> mass implies, and leave everything else alone. What happens to the orbit, and why?</p></div>
+<p>Convert the Keplerian period from seconds to days and compare it with moon B. Then change <code>--k</code> to 2.58e17, the value your <code>--edge 0.5</code> mass implies, and leave everything else alone. What happens to the orbit, and why?</p></div>
 </section>
 
 <section id="parameters">
@@ -698,7 +698,7 @@ python weigh_jupiter.py --find 4 --score</pre>
 <li>Only distances that Galileo stated are included. Where he gave the spacing between two moons, the spacings have been added up from Jupiter outward. His first four nights have sketches but no distances in arcminutes.</li>
 <li>He counted hours from sunset. These have been converted to dates using the calculated time of sunset at Padua. For five sightings he gave no hour. The first hour is assumed for those, and the file marks them “no” under <code>hour_stated</code>.</li>
 <li>When Galileo looked again later the same night, he sometimes gave distances only for the moons that had changed. A moon absent from one of those later sightings was not necessarily out of sight.</li>
-<li>For the sixth hour of 24 January the 1880 translation says the farther moon was 2′ beyond the nearer one. Galileo's Latin says 8′, and 8′ is used here.</li>
+<li>The 1880 translation has two misprints, and Galileo's Latin is used instead. At the sixth hour of 24 January the farther moon was 8′ beyond the nearer one, not 2′. On 13 February the small western moon was 30″ from its neighbour, not 3″.</li>
 </ul>
 <p>Modern periods and orbit sizes are printed only for comparison. The search does not use them. For a professional study of the same observations, see A. Longhin, <a href="https://arxiv.org/abs/2503.12543" target="_blank">“A quantitative analysis of Galilei's observations of Jupiter satellites from the Sidereus Nuncius”</a> (2025), which is also the source for the 1′ size Galileo gave to Jupiter's disc.</p>
 </section>
