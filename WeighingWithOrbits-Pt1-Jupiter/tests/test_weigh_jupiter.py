@@ -29,6 +29,9 @@ def test_distances_that_differ_from_the_1880_text():
     sighting, _, position = w.load(0.0, 1.0)
     assert sorted(position[sighting == 15]) == [-11.0, -3.0]
     assert sorted(position[sighting == 38]) == [-6.0, -2.0, 3.5, 4.0]
+    # The Latin also gives 5' (26 January) where the 1880 text has 3'.
+    assert sorted(position[sighting == 17]) == pytest.approx(
+        [-34 / 3, -16 / 3, 5.0], abs=0.001)
     # On 2 March the second moon was 30" nearer to Jupiter than the first.
     assert sorted(position[sighting == 58]) == [-7.0, -6.5, 2.0]
 
@@ -59,6 +62,37 @@ def test_refine_recovers_a_known_moon():
 def test_four_periods_match_modern_values(raw):
     for (moon, *_), (_, period, _) in zip(raw[1][0], w.MODERN.values()):
         assert moon[0] == pytest.approx(period, rel=0.006)
+
+
+@pytest.mark.parametrize("edge", [0.0, 0.2, 0.5, 0.8, 0.95, 1.0, 1.1, 1.25, 1.5])
+def test_names_match_the_right_orbits_at_every_edge(edge):
+    fits, label, _ = w.find_moons(*w.load(edge, 1.0), 4)
+    reaches = [f[0][1] for f in fits]
+    assert reaches == sorted(reaches, reverse=True)
+    for (moon, *_), (_, period, _) in zip(fits, w.MODERN.values()):
+        assert moon[0] == pytest.approx(period, rel=0.01)
+    assert set(label) == {0, 1, 2, 3}
+
+
+@pytest.mark.parametrize("scale", [0.1, 0.7, 1.3, 7.0])
+def test_scale_changes_only_the_sizes(scale):
+    data = w.load(0.5, 1.0)
+    plain, label, _ = w.find_moons(*data, 4)
+    scaled, same, _ = w.find_moons(*data, 4, scale)
+    assert np.array_equal(label, same)
+    for a, b in zip(plain, scaled):
+        assert (b[0][0], b[0][2], b[1]) == (a[0][0], a[0][2], a[1])
+        assert b[0][1] == pytest.approx(a[0][1] * scale)
+        assert (b[2], b[3]) == pytest.approx((a[2] * scale, a[3] * scale))
+
+
+def test_equal_matches_do_not_depend_on_rounding_error():
+    # Two dots beyond both curves can be shared out in two equally good ways.
+    moons = [(10.0, 1.0, 0.0), (10.0, 2.0, 0.0)]
+    sighting, day = np.array([0, 0]), np.zeros(2)
+    for nudge in (0.0, 1e-13, -1e-13):
+        position = np.array([3.0 + nudge, 4.0 - nudge])
+        assert list(w.match_all(sighting, day, position, moons)) == [0, 1]
 
 
 def test_every_dot_belongs_to_one_moon_per_sighting(raw):
@@ -149,7 +183,9 @@ def test_calendar_date():
 @pytest.mark.parametrize("bad", [
     ["--try", "0", "11", "17"], ["--try", "16", "-1", "17"], ["--edge", "nan"],
     ["--edge", "-1"], ["--scale", "0"], ["--find", "5"], ["--score"],
-    ["--shuffle", "1"], ["--layout", "labels"], ["--csv", "x.csv"], ["--find", "1", "--weigh"]])
+    ["--shuffle", "1"], ["--layout", "labels"], ["--csv", "x.csv"],
+    ["--find", "1", "--weigh"], ["--compare"], ["--find", "4", "--compare"],
+    ["--edge", "abc"]])
 def test_bad_input_is_refused(bad):
     with pytest.raises(SystemExit) as stop:
         w.main(bad)
@@ -159,6 +195,53 @@ def test_bad_input_is_refused(bad):
 def test_weigh_saves_figure_and_csv(tmp_path, capsys):
     w.main(["--weigh", "--edge", "0.5", "--save", str(tmp_path / "k.png"),
             "--csv", str(tmp_path / "k.csv")])
-    assert "1/516 of the Sun" in capsys.readouterr().out
+    assert "1/505 of the Sun" in capsys.readouterr().out
     assert (tmp_path / "k.png").stat().st_size > 10_000
     assert len((tmp_path / "k.csv").read_text().splitlines()) == 5
+
+
+def test_modern_values_appear_only_when_asked_for(tmp_path, capsys):
+    save = ["--save", str(tmp_path / "k.png")]
+    w.main(["--weigh", "--edge", "0.5", *save])
+    plain = capsys.readouterr().out.split("figure saved")[0]
+    assert "modern" not in plain and "Callisto" not in plain
+    w.main(["--weigh", "--edge", "0.5", "--compare", *save])
+    asked = capsys.readouterr().out
+    assert "1/1047 of the Sun" in asked and "modern mass:  2.08" in asked
+    assert asked.startswith(plain)
+
+
+def test_try_reports_the_tolerance_it_used(tmp_path, capsys):
+    save = ["--save", str(tmp_path / "k.png")]
+    w.main(["--try", "14", "11", "17", *save])
+    assert "within 2' of your curve: 25 of 59" in capsys.readouterr().out
+    w.main(["--try", "14", "11", "17", "--scale", "0.7", *save])
+    assert "within 1.4' of your curve" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("name", ["missing/folder/a.png", "a.xyz"])
+def test_unusable_file_names_give_a_plain_message(tmp_path, capsys, name):
+    with pytest.raises(SystemExit) as stop:
+        w.main(["--save", str(tmp_path / name)])
+    assert stop.value.code == 2
+    assert "could not save the file" in capsys.readouterr().err
+
+
+def test_missing_data_file_gives_a_plain_message(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(w, "DATA_FILE", tmp_path / "galileo_1610.csv")
+    with pytest.raises(SystemExit) as stop:
+        w.main(["--save", str(tmp_path / "a.png")])
+    assert stop.value.code == 2
+    assert "cannot find galileo_1610.csv" in capsys.readouterr().err
+
+
+def test_curves_have_different_line_styles(raw):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    (_, day, position), (fits, label, _) = raw
+    ax = w.draw_log(plt, day, position, label, [f[0] for f in fits]).axes[0]
+    curves = [line for line in ax.lines if len(line.get_xdata()) == 3000]
+    assert len(curves) == 4
+    assert len({str(line._dash_pattern) for line in curves}) == 4
+    plt.close("all")

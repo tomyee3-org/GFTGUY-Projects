@@ -11,6 +11,7 @@ Examples
   python weigh_jupiter.py --find 1          # search for the most obvious moon
   python weigh_jupiter.py --find 4          # find all four moons
   python weigh_jupiter.py --weigh           # Kepler's third law and the mass
+  python weigh_jupiter.py --weigh --edge 0.5 --compare   # and check it
   python weigh_jupiter.py --weigh --edge 0.5 --scale 0.7
   python weigh_jupiter.py --find 1 --shuffle 1   # is the moon real?
 
@@ -28,7 +29,7 @@ from pathlib import Path
 
 import numpy as np
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 DATA_FILE = Path(__file__).resolve().parent / "galileo_1610.csv"
 
 DAYS_PER_YEAR = 365.25
@@ -41,7 +42,7 @@ DISTANCE_AU = 4.66
 TOLERANCE = 2.0
 
 LABELS = "ABCD"
-# Modern values, used only for the comparison lines printed at the end.
+# Modern values, used only when --compare asks for them.
 MODERN = {
     "A": ("Callisto", 16.689, 1.8827e6),
     "B": ("Ganymede", 7.155, 1.0704e6),
@@ -155,7 +156,12 @@ def refine(day, position, moon):
 
 
 def match_all(sighting, day, position, moons):
-    """Give each dot a different moon so that total mismatch is smallest."""
+    """Give each dot a different moon so that total mismatch is smallest.
+
+    When two ways of sharing out the dots are equally good, the first one
+    tried is kept.  Totals are rounded so that computer rounding error cannot
+    decide between them.
+    """
     from itertools import permutations
 
     label = np.full(len(day), -1)
@@ -163,19 +169,21 @@ def match_all(sighting, day, position, moons):
         here = np.flatnonzero(sighting == s)
         cost = np.array([[abs(position[k] - swing(day[k], *m)) for m in moons]
                          for k in here])
-        best = min(permutations(range(len(moons)), len(here)),
-                   key=lambda p: sum(cost[i, j] for i, j in enumerate(p)))
-        label[here] = best
+        rows = np.arange(len(here))
+        ways = [list(p) for p in permutations(range(len(moons)), len(here))]
+        label[here] = min(ways, key=lambda p: round(cost[rows, p].sum(), 9))
     return label
 
 
-def find_moons(sighting, day, position, count, scale):
+def find_moons(sighting, day, position, count, scale=1.0):
     """Peel moons off one at a time, widest swing first.
 
     With all four moons in hand, share out every dot among them and refit
-    until nothing changes.
+    until nothing changes.  The moons are returned in order of reach, widest
+    first.  The positions are fitted unscaled; scale multiplies only the
+    reaches and misses that are returned, so it cannot affect the matching.
     """
-    tolerance = TOLERANCE * scale
+    tolerance = TOLERANCE
     label = np.full(len(day), -1)
     moons, searches = [], []
     for n in range(count):
@@ -198,7 +206,13 @@ def find_moons(sighting, day, position, count, scale):
             label = new
     fits = [refine(day[label == n], position[label == n], moons[n])
             for n in range(count)]
-    return fits, label, searches
+    order = sorted(range(count), key=lambda n: -fits[n][0][1])
+    rank = {old: new for new, old in enumerate(order)}
+    label = np.array([rank.get(n, -1) for n in label])
+    fits = [((fits[n][0][0], fits[n][0][1] * scale, fits[n][0][2]),
+             fits[n][1], fits[n][2] * scale, fits[n][3] * scale)
+            for n in order]
+    return fits, label, [searches[n] for n in order]
 
 
 # --------------------------------------------------------------- plots
@@ -208,6 +222,7 @@ INK, MUTED, GRID = "#1c1c1c", "#6b6257", "#e4ddcd"
 # dots for readers with any common form of colour blindness.
 COLOURS = ("#eb6834", "#2a78d6", "#1baa7a", "#8f2d8f")
 MARKERS = ("o", "s", "^", "D")
+LINES = ("-", (0, (6, 2)), (0, (3, 1.5, 1, 1.5)), (0, (1.2, 1.2)))
 
 
 def style(ax):
@@ -246,10 +261,13 @@ def draw_log(plt, day, position, label=None, moons=(), title="", names=LABELS):
         ax.plot(position[free], day[free], "o", color=INK, markersize=5,
                 label="not matched" if moons else "Galileo's measurements")
     for n, moon in enumerate(moons):
-        ax.plot(swing(t, *moon), t, color=COLOURS[n], linewidth=1.3, alpha=0.75)
+        ax.plot(swing(t, *moon), t, color=COLOURS[n], linewidth=1.4,
+                linestyle=LINES[n], alpha=0.8)
         mine = label == n
-        ax.plot(position[mine], day[mine], MARKERS[n], color=COLOURS[n],
-                markersize=7, markeredgecolor="white", markeredgewidth=0.6,
+        look = dict(marker=MARKERS[n], color=COLOURS[n], markersize=7,
+                    markeredgecolor="white", markeredgewidth=0.6)
+        ax.plot(position[mine], day[mine], linestyle="none", **look)
+        ax.plot([], [], linestyle=LINES[n], linewidth=1.4, **look,
                 label=f"moon {names[n]}: {moon[0]:.2f} days")
     limit = 1.08 * max([np.abs(position).max()] + [m[1] for m in moons])
     ax.set_xlim(-limit, limit)
@@ -264,11 +282,11 @@ def draw_log(plt, day, position, label=None, moons=(), title="", names=LABELS):
     show_cursor(ax, lambda x, y: f"  {calendar_date(y)}")
     ax.set_title(title, loc="left", fontsize=12)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.07), frameon=False,
-              ncols=3 if len(moons) != 4 else 2)
+              handlelength=3.6, ncols=3 if len(moons) != 4 else 2)
     return fig
 
 
-def draw_search(plt, searches):
+def draw_search(plt, searches, note=""):
     """Score against trial period for each moon that was looked for."""
     fig, axes = plt.subplots(len(searches), 1, sharex=True, squeeze=False,
                              figsize=(7.6, 1.2 + 1.9 * len(searches)),
@@ -292,7 +310,7 @@ def draw_search(plt, searches):
                   ["1.5", "2", "3", "4", "5", "7", "10", "15", "20"])
     ax.minorticks_off()
     ax.set_xlabel("trial period (days)")
-    axes[0, 0].set_title("How many sightings does one moon explain?",
+    axes[0, 0].set_title("How well does one moon explain the sightings?" + note,
                          loc="left", fontsize=12)
     return fig
 
@@ -337,15 +355,22 @@ def draw_kepler(plt, periods, radii, slope, intercept):
 
 # -------------------------------------------------------- command line
 
+def number(text):
+    try:
+        return float(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{text!r} is not a number") from None
+
+
 def positive(text):
-    value = float(text)
+    value = number(text)
     if not (math.isfinite(value) and value > 0.0):
         raise argparse.ArgumentTypeError("must be a positive number")
     return value
 
 
 def edge_value(text):
-    value = float(text)
+    value = number(text)
     if not 0.0 <= value <= 1.5:
         raise argparse.ArgumentTypeError("must lie between 0 and 1.5 arcminutes")
     return value
@@ -364,12 +389,15 @@ def build_parser():
                      help="let the program search for N moons (1 to 4)")
     job.add_argument("--weigh", action="store_true",
                      help="find four moons, test Kepler's law, weigh Jupiter")
+    p.add_argument("--compare", action="store_true",
+                   help="with --weigh, also print the modern values")
     p.add_argument("--edge", type=edge_value, default=0.0,
-                   help="arcminutes to add to every gap (default 0)")
+                   help="arcminutes to add to every gap, 0 to 1.5 (default 0)")
     p.add_argument("--scale", type=positive, default=1.0,
-                   help="multiply every distance by this factor (default 1)")
+                   help="multiply every distance by this positive number (default 1)")
     p.add_argument("--shuffle", type=int, metavar="SEED",
-                   help="scramble the dates before searching (a fairness test)")
+                   help="with --find, scramble the dates first (a fairness test); "
+                        "SEED is a whole number, 0 or more")
     p.add_argument("--score", action="store_true",
                    help="with --find, plot the search scores, not the log")
     p.add_argument("--save", metavar="FILE", help="save the figure to a file")
@@ -386,6 +414,8 @@ def main(argv=None):
         parser.error("--score needs --find")
     if args.shuffle is not None and (args.shuffle < 0 or not args.find):
         parser.error("--shuffle needs --find and a seed of 0 or more")
+    if args.compare and not args.weigh:
+        parser.error("--compare needs --weigh")
     if args.csv and not (args.find or args.weigh):
         parser.error("--csv needs --find or --weigh")
 
@@ -394,7 +424,12 @@ def main(argv=None):
         matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    sighting, day, position = load(args.edge, args.scale)
+    try:
+        sighting, day, position = load(args.edge, 1.0)
+    except FileNotFoundError:
+        parser.error(f"cannot find {DATA_FILE.name}; keep it in the same "
+                     "folder as this program")
+    plotted = position * args.scale
     count = len(np.unique(sighting))
     print(f"Galileo's log: {len(day)} distances from {count} sightings, "
           "12 January to 2 March 1610")
@@ -406,22 +441,23 @@ def main(argv=None):
         day = np.random.default_rng(args.shuffle).permutation(day[first])[sighting]
         print("DATES SCRAMBLED: the moons found below should not be real")
     rows = []
+    note = " (dates scrambled)" if args.shuffle is not None else ""
 
     if args.guess:
         moon = tuple(args.guess)
-        hits = nearest_dots(sighting, day, position, moon,
-                            TOLERANCE * args.scale)
+        tolerance = TOLERANCE * args.scale
+        hits = nearest_dots(sighting, day, plotted, moon, tolerance)
         far = np.unique(sighting[np.abs(swing(day, *moon)) > 0.7 * moon[1]])
         far_hits = np.isin(sighting[hits], far).sum()
         print(f"your moon: period {moon[0]:g} days, reach {moon[1]:g}', "
               f"farthest west on January day {moon[2]:g}")
-        print(f"sightings with a dot within 2' of your curve: "
+        print(f"sightings with a dot within {tolerance:g}' of your curve: "
               f"{len(hits)} of {count}")
         print(f"the same, when your moon is far from Jupiter:  "
               f"{far_hits} of {len(far)}")
         label = np.full(len(day), -1)
         label[hits] = 0
-        fig = draw_log(plt, day, position, label, [moon],
+        fig = draw_log(plt, day, plotted, label, [moon],
                        "Your trial moon against Galileo's log", ["(yours)"])
     elif args.find or args.weigh:
         n_moons = args.find or 4
@@ -440,31 +476,36 @@ def main(argv=None):
                  "reach_arcmin": round(f[0][1], 3)}
                 for n, f in enumerate(fits)]
         if args.weigh:
-            fig = weigh(plt, fits, rows)
+            fig = weigh(plt, fits, rows, args.compare)
         elif args.score:
-            fig = draw_search(plt, searches)
+            fig = draw_search(plt, searches, note)
         else:
-            fig = draw_log(plt, day, position, label, [f[0] for f in fits],
+            fig = draw_log(plt, day, plotted, label, [f[0] for f in fits],
                            f"{n_moons} moon{'s' if n_moons > 1 else ''} "
-                           "found in Galileo's log")
+                           f"found in Galileo's log{note}")
     else:
-        fig = draw_log(plt, day, position,
+        fig = draw_log(plt, day, plotted,
                        title="Galileo's log, January to March 1610")
 
-    if args.csv:
-        with open(args.csv, "w", encoding="utf-8", newline="") as handle:
-            writer = csv.DictWriter(handle, fieldnames=rows[0])
-            writer.writeheader()
-            writer.writerows(rows)
-        print(f"results saved to {args.csv}")
+    try:
+        if args.csv:
+            with open(args.csv, "w", encoding="utf-8", newline="") as handle:
+                writer = csv.DictWriter(handle, fieldnames=rows[0])
+                writer.writeheader()
+                writer.writerows(rows)
+            print(f"results saved to {args.csv}")
+        if args.save:
+            fig.savefig(args.save, dpi=130)
+            print(f"figure saved to {args.save}")
+    except (OSError, ValueError) as problem:
+        parser.error(f"could not save the file: {problem}")
     if args.save:
-        fig.savefig(args.save, dpi=130)
-        print(f"figure saved to {args.save}")
+        plt.close(fig)
     else:
         plt.show()
 
 
-def weigh(plt, fits, rows):
+def weigh(plt, fits, rows, compare=False):
     periods = np.array([f[0][0] for f in fits])
     radii = np.array([f[0][1] for f in fits])
     slope, intercept = np.polyfit(np.log(radii), np.log(periods), 1)
@@ -482,14 +523,17 @@ def weigh(plt, fits, rows):
     mean = math.exp(np.log(masses).mean())
     print(f"typical (geometric mean): 1/{1 / mean:.0f} of the Sun "
           f"= {mean * SUN_KG:.2e} kg")
-    print(f"modern value:             1/{MODERN_SUN_OVER_JUPITER:.0f} of the "
-          f"Sun = {SUN_KG / MODERN_SUN_OVER_JUPITER:.2e} kg")
-    print(f"your mass / modern mass:  {mean * MODERN_SUN_OVER_JUPITER:.2f}")
-    print("\nmoon  name       period (you, modern)    radius (you / modern)")
-    for n, key in enumerate(LABELS):
-        name, period, km = MODERN[key]
-        print(f"  {key}   {name:9s}  {periods[n]:7.3f}  {period:7.3f}         "
-              f"{radius_au[n] * KM_PER_AU / km:.2f}")
+    if compare:
+        print(f"modern value:             1/{MODERN_SUN_OVER_JUPITER:.0f} of the "
+              f"Sun = {SUN_KG / MODERN_SUN_OVER_JUPITER:.2e} kg")
+        print("your mass / modern mass:  "
+              f"{mean * MODERN_SUN_OVER_JUPITER:.2f}")
+        print("\nmoon  name       period (you, modern)    "
+              "radius (you / modern)")
+        for n, key in enumerate(LABELS):
+            name, period, km = MODERN[key]
+            print(f"  {key}   {name:9s}  {periods[n]:7.3f}  {period:7.3f}"
+                  f"         {radius_au[n] * KM_PER_AU / km:.2f}")
     return draw_kepler(plt, periods, radii, slope, intercept)
 
 
