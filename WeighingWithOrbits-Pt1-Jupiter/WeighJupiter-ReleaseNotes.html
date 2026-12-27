@@ -1,49 +1,58 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>WeighJupiter 0.4.0 Release Notes</title></head><body>
-<h1>WeighJupiter 0.4.0 Release Notes</h1>
-<p><b>Version:</b> 0.4.0<br><b>Build:</b> c4793b9bbe4d<br><b>Date:</b> 2026-12-24</p>
+<html lang="en"><head><meta charset="utf-8"><title>WeighJupiter 0.5.1 Release Notes</title></head><body>
+<h1>WeighJupiter 0.5.1 Release Notes</h1>
+<p><b>Version:</b> 0.5.1<br><b>Build:</b> 8c9af37dee0a<br><b>Date:</b> 2026-12-27</p>
 <h2>Release Status</h2>
-<p>Not released. This is the Kickoff 1 package, the first sent for external review. No reviewer has given a recommendation yet. The author has worked through the exercises by hand during development. The two most recent code-changing rounds are 0.4.0 (corrected data) and 0.3.1 (plot colours).</p>
+<p>Ready for release, awaiting the author's decision. The two code-changing rounds since the last notes (0.4.0) are 0.5.0, which answered Audit 11, and 0.5.1, which answered Audit 12. In Audit 12, Gemini and Grok recommended APPROVE and Codex recommended APPROVE WITH CHANGES. No reviewer asked for a hold. Version 0.5.1 itself has not been reviewed.</p>
 <h2>Open Bugs</h2>
-<p>None reported by a reviewer; no external review has taken place. Problems already known to the developers are listed under Known Limitations and Known Minor Maintenance Items.</p>
+<ul>
+<li><b>OB-1</b>, P3 (OK), Codex Audit 12 P3-3: plot labels are cut off or crowded in very small plot windows. Reproduction: run <code>python weigh_jupiter.py --weigh</code> and resize the window to 600 by 500 pixels. Observed: the caption and lower ticks of the horizontal axis are cut off. Expected: all labels visible.</li>
+</ul>
+<p>There are no open P1 or P2 defects.</p>
 <h2>Major Improvements in This Release</h2>
 <ul>
-<li>0.4.0: Two distances in <code>galileo_1610.csv</code> are corrected. On 2 March 1610 the second eastern moon is at 6.5 arcminutes (was 7.5). On 13 February the small western moon is at 3.5 arcminutes (was 3.95), following the 1610 Latin.</li>
-<li>0.4.0: Printed numbers changed as a result. With <code>--weigh --edge 0.5</code>, moon B gives 1/472 of the Sun's mass (was 1/463), moon C gives 1/516 (was 1/509), and the typical mass is 1/516 (was 1/511). With <code>--find 1</code> the best search score is 34.8 (was 34.6). Slopes of 1.24 and 1.41 are unchanged. Both guides and all affected figures are updated.</li>
-<li>0.3.1: The trial moon and moon A are drawn in orange, and moon B in blue, so that matched dots stand out from black ones, including for readers with colour blindness. Matched dots are slightly larger.</li>
-<li>0.3.1 documentation: Experiment 2 now covers merged and missing moons, and the data section explains partial repeat sightings.</li>
+<li>0.5.0: The names Callisto, Ganymede, Europa and Io are attached to the right orbits at every <code>--edge</code> value. They were wrong from about 1.0 upward.</li>
+<li>0.5.0: The western moon in the first sighting of 26 January is at 5 arcminutes, following the 1610 Latin (was 3).</li>
+<li>0.5.0: Printed numbers changed as a result. The slope without an edge correction is 1.25 (was 1.24). With <code>--edge 0.5</code> the typical mass is 1/505 of the Sun (was 1/516) and the slope is still 1.41.</li>
+<li>0.5.0: <code>--scale</code> no longer affects periods, slopes or the matching of dots to moons. With <code>--edge 0.5 --scale 0.7</code> the slope is 1.41 (was 1.40) and the typical mass is 1/1471 of the Sun (was 1/1507).</li>
+<li>0.5.0: Modern values are printed only with the new <code>--compare</code> option.</li>
+<li>0.5.0: Each moon's path has its own line style, plots of scrambled dates say so in their titles, and <code>--try</code> prints the tolerance it used.</li>
+<li>0.5.0: Unusable file names, a missing data file and text that is not a number give a one-line message.</li>
+<li>0.5.0: The student guide has setup steps, more cautious wording in Beats 3 to 5, and a rewritten Experiment 2.</li>
+<li>0.5.1: Wording corrections in both guides and one new note in the data file. No printed result changed.</li>
 </ul>
 <h2>Test Suite Growth</h2>
 <ul>
-<li>0.1.0: 19 tests; 0.1.1: 21; 0.2.0: 28; 0.3.0: 25; 0.3.1: 26; 0.4.0: 27.</li>
-<li>The count fell in 0.3.0 because one of two plot layouts was removed, along with its three window-shape cases.</li>
-<li>In 0.4.0 one expected value changed from 1/511 to 1/516 because the data were corrected, and one test of the corrected distances was added.</li>
-<li>Run with <code>python -m pytest tests</code>. All 27 tests pass from a clean extraction.</li>
+<li>0.4.0: 27 tests; 0.5.0: 50; 0.5.1: 50.</li>
+<li>In 0.5.0 one expected value changed from 1/516 to 1/505 because the data were corrected.</li>
+<li>Run with <code>python -m pytest tests</code>. All 50 tests pass from a clean extraction.</li>
 </ul>
 <h2>Known Limitations</h2>
 <ul>
-<li>On 1 March the 1880 English text gives a spacing of 20 arcseconds between two moons, and an online copy of the Latin gives 2 arcseconds. The English value is used.</li>
+<li>Sometimes two ways of matching dots to moons are equally good, and the program keeps the first. Other tie rules that were tried gave slopes from 1.37 to 1.41 and typical masses from 1/505 to 1/521 with <code>--edge 0.5</code>.</li>
+<li>Where the 1880 English translation and the 1610 Latin differ, the Latin is used. Three distances are affected.</li>
+<li>Two distances depend on interpretation. On 20 January (seventh hour) "not more than" 10 arcseconds is taken as 10. On 26 January (fifth hour) a printed 30 minutes is taken as 30 arcseconds.</li>
 <li>Five sightings have no stated hour. The first hour after sunset is assumed.</li>
 <li>Hours are counted from calculated sunset at Padua. How exactly Galileo judged them is not known.</li>
-<li>Some later sightings on the same night list only the moons that had changed, so an absent dot does not always mean an unseen moon.</li>
+<li>Some later sightings on the same night list only the moons that had changed. Spacings with no distance from Jupiter are left out.</li>
 <li>One average Earth-Jupiter distance, 4.66 AU, is used, although the distance rose from 4.33 to 5.03 AU over the two months.</li>
-<li>The program can give dots the wrong moon label where paths cross. The quoted plus-or-minus values assume that every label is right.</li>
+<li>The program can give dots the wrong moon label where paths cross. The plus-or-minus values assume that every label is right.</li>
 <li>Orbits are treated as circles seen exactly edge-on.</li>
-<li>The search looks for moons with periods from 1.5 to 20 days and works from the widest swing inward.</li>
+<li>The search covers periods from 1.5 to 20 days and works from the widest swing inward.</li>
+<li>The scrambled-date experiment is a demonstration, not a formal significance test.</li>
 <li>Equations in the guides need an internet connection to display properly. The program works offline.</li>
 </ul>
 <h2>Known Minor Maintenance Items</h2>
 <ul>
-<li>A <code>--save</code> or <code>--csv</code> path in a folder that does not exist ends in a Python traceback. So does an unsupported figure format.</li>
-<li>If <code>galileo_1610.csv</code> is missing, the program ends in a Python traceback.</li>
-<li>Text that is not a number after <code>--edge</code> is refused with a message that shows an internal name, <code>edge_value</code>.</li>
+<li>Codex Audit 12 P4-2: Activity 8 gives no hint on undoing the power 1.5, and Experiment 4 does not give the value of G. Both are deliberate.</li>
+<li>In a window narrower than its default size, the log plot's legend can crowd the axis caption.</li>
 <li>There is no upper limit on <code>--scale</code> or on the <code>--try</code> values.</li>
 <li>The program is one file, unlike the four-module layout of the related programs.</li>
-<li>There is no separate Sample Outputs Guide. The Instructor Guide has one figure per Beat with headline values.</li>
+<li>There is no separate Sample Outputs Guide. The Instructor Guide has one figure for each of Beats 0 to 5, with headline values.</li>
 </ul>
 <h2>Version Identification</h2>
-<p>Version: 0.4.0, shown by <code>python weigh_jupiter.py --version</code><br>
-Build: c4793b9bbe4d (first 12 characters of the SHA-256 of <code>weigh_jupiter.py</code>)<br>
-Data: c4e0b5a47141 (first 12 characters of the SHA-256 of <code>galileo_1610.csv</code>)<br>
-Release Notes date: 2026-12-24</p>
+<p>Version: 0.5.1, shown by <code>python weigh_jupiter.py --version</code><br>
+Build: 8c9af37dee0a (first 12 characters of the SHA-256 of <code>weigh_jupiter.py</code>)<br>
+Data: c476828d486a (first 12 characters of the SHA-256 of <code>galileo_1610.csv</code>)<br>
+Release Notes date: 2026-12-27</p>
 </body></html>

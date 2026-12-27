@@ -544,7 +544,7 @@ footer.gftgu-footer a:hover { text-decoration: underline; }
 <a href="#data">About the data</a>
 <a href="#license">License</a>
 </nav>
-<main><p id="version_build">Version 0.5.0 (pilot)</p>
+<main><p id="version_build">Version 0.5.1 (pilot)</p>
 <p class="cursor-tip"><strong>Plot tip:</strong> Hover your cursor over a graph in the Matplotlib window. Its (x, y) position in the graph’s coordinates appears in the lower right corner of the window.</p>
 
 <section id="description">
@@ -572,7 +572,7 @@ footer.gftgu-footer a:hover { text-decoration: underline; }
 <h2>Beat 0 · Three stars that moved</h2>
 <p>On 7 January Galileo noticed three small stars near Jupiter, two to the east and one to the west. He took them for ordinary fixed stars and thought little of it. The next night he again saw three, but now they were all on the west side. He wrote:</p>
 <div class="note">“I therefore waited for the next night with the most intense longing, but I was disappointed of my hope, for the sky was covered with clouds in every direction.”</div>
-<p>Within days he had concluded that the stars were circling Jupiter, and that there were four. From 12 January he recorded their distances from the planet in arcminutes. Look at everything he wrote down.</p>
+<p>Within days he had concluded that the stars were circling Jupiter, and that there were four. From 12 January he recorded their distances from the planet in arcminutes. Look at two months of his measurements at once.</p>
 <p class="stage">Run</p>
 <pre>python weigh_jupiter.py</pre>
 <p>Time runs down the page. East is on the left, as in Galileo's own sketches. The gold line is Jupiter, and each dot is one moon at one moment. There are 159 dots from 59 sightings.</p>
@@ -584,10 +584,10 @@ footer.gftgu-footer a:hover { text-decoration: underline; }
 <h2>Beat 1 · Catch one moon by hand</h2>
 <p>Only one moon travels farther than about 9′ from Jupiter, so its dots are easy to pick out at the edges of the plot. We see its circle from the side. It therefore swings smoothly from side to side, over and over, like the weight on a pendulum. A graph of that motion is called a cosine wave.</p>
 <div class="activity"><strong>3. Measure.</strong> Use the right-hand scale, which counts days from the start of January. You can also hover over a dot: the second number in the corner of the window is the day, followed by the date. Estimate the day of each farthest-<em>west</em> position. There are three. Divide the time from the first to the third by two. That is your period.</div>
-<p>Test your estimate. Give the program three numbers: the period in days, the greatest distance in arcminutes, and the day of a farthest-west position. The numbers below are a poor guess; put yours in their place.</p>
-<pre>python weigh_jupiter.py --try 14 11 17</pre>
+<p>Test your estimate. Give the program three numbers: the period in days, the greatest distance in arcminutes, and the day of a farthest-west position. The numbers below are a poor guess; put yours in their place. Decimals such as 16.4 are welcome.</p>
+<pre>python weigh_jupiter.py --try 14.0 11.0 17.0</pre>
 <p>The program draws your moon's path. In each sighting it colours the dot closest to the path, if that dot lies within 2′. Why 2′? Galileo said his method was good to “one or two minutes.”</p>
-<p>It also prints two counts. The first covers all the sightings. The second covers only those where your moon should be far from Jupiter. That is the harder test, because out there no other moon can match your path by accident.</p>
+<p>It also prints two counts. The first covers all the sightings. The second covers only those where your path is more than 70 percent of the way out to its greatest distance. This count usually tells you more, because fewer dots from other moons lie out there. It is a clue and not a proof: another moon can still match by accident. Changing your guess also changes how many sightings are counted.</p>
 <div class="activity"><strong>4. Improve.</strong> The poor guess comes within 2′ of a dot in 25 of the 59 sightings. Change one number at a time. How high can you get?</div>
 <div class="activity"><strong>5. Question.</strong> Even a perfect curve will not reach 59. Give two reasons why Galileo might have no distance for this moon on a given night.</div>
 </section>
@@ -671,7 +671,7 @@ python weigh_jupiter.py --find 4 --score</pre>
 <pre>python weigh_jupiter.py --find 1 --shuffle 1</pre>
 <p>Compare the best search score with the score from the true dates, 34.8. Try seeds 2 to 6 as well. The false moons often have a period very close to 2.00 days. What was it about Galileo's nightly routine that makes this period so easy to fake? Look also at the +/- on the false period. It is tiny. A small +/- says that the curve fits these dots snugly, not that the moon exists.</p></div>
 <div class="scenario-card" id="exp2"><h4>2. Merged and missing moons</h4>
-<p>On 24 January, at the sixth hour after sunset, Galileo saw only two moons. He suspected that two others seen earlier that evening “had come together, and appeared as one.” Run <code>--find 4</code>. Click the magnifying glass in the plot window, then drag a box across the full width of the plot from January day 20 to day 30. Dots on the same horizontal line now belong to the same sighting. (The home button brings back the whole plot.) Look just before day 25. Which two paths cross near 3′ east? Modern calculations put those two moons in almost exactly the same place at that hour.</p>
+<p>On 24 January, at the sixth hour after sunset, Galileo saw only two moons, although he had seen three earlier that evening. He suspected that two of the three “had come together, and appeared as one.” Run <code>--find 4</code>. Click the magnifying glass in the plot window, then drag a box across the full width of the plot from January day 20 to day 30. Dots on the same horizontal line now belong to the same sighting. (The home button brings back the whole plot.) Look on the east side, around day 25. Which two paths come together there? Modern calculations put those two moons very close together when Galileo looked.</p>
 <p>Only 13 of the 59 sightings have four plotted distances. Fewer dots can mean different things. At the third hour of 11 February there is a single dot, but Galileo wrote that “the fourth satellite was visible.” He had given the other three two hours earlier and mentioned only the newcomer. At the first hour of 15 February there are three dots, all east, and he wrote that “none were visible on the west.” That night a moon really did escape him. Zoom in near day 46.7. Where does the curve put moon A? What did he see there about five hours later?</p>
 <p>Zoom in on other parts of the log and find three more sightings with fewer than four dots. Use the curves to judge where each absent moon should have been, and read what Galileo said that night in the <a href="https://www.gutenberg.org/ebooks/46036" target="_blank">free translation</a>. Then choose the likeliest reason: it had merged with another moon, it was in front of or behind Jupiter, it was close to the planet and lost in its glare, or he saw it and simply did not repeat its distance. You will rarely be certain, so say what evidence you have.</p></div>
 <div class="scenario-card" id="exp3"><h4>3. Test the edge correction</h4>
@@ -707,13 +707,14 @@ python weigh_jupiter.py --find 4 --score</pre>
 
 <section id="data">
 <h2>About the data</h2>
-<p>The distances come from Galileo Galilei, <em>Sidereus Nuncius</em> (Venice, 1610), in the English translation by Edward Stafford Carlos, <em>The Sidereal Messenger</em> (London, 1880). Both are in the public domain. The full translation is free at <a href="https://www.gutenberg.org/ebooks/46036" target="_blank">Project Gutenberg, no. 46036</a>.</p>
+<p>The distances come from Galileo Galilei, <em>Sidereus Nuncius</em> (Venice, 1610), in the English translation by Edward Stafford Carlos, <em>The Sidereal Messenger</em> (London, 1880). Both are in the public domain. The full translation is free at <a href="https://www.gutenberg.org/ebooks/46036" target="_blank">Project Gutenberg, no. 46036</a>. The Library of Congress has <a href="https://www.loc.gov/item/2010667904/" target="_blank">scans of the 1610 book</a>.</p>
 <ul>
-<li>Only distances that Galileo stated are included. Where he gave the spacing between two moons, the spacings have been added up from Jupiter outward. His first four nights have sketches but no distances in arcminutes.</li>
+<li>The file holds the distances from Jupiter that can be worked out from his notes. Where he gave the spacing between two moons, the spacings have been added up from Jupiter outward. A spacing with no new distance from Jupiter to start from is left out. His first four nights have sketches but no distances in arcminutes.</li>
 <li>He counted hours from sunset. These have been converted to dates using the calculated time of sunset at Padua. For five sightings he gave no hour. The first hour is assumed for those, and the file marks them “no” under <code>hour_stated</code>.</li>
 <li>When Galileo looked again later the same night, he sometimes gave distances only for the moons that had changed. A moon absent from one of those later sightings was not necessarily out of sight.</li>
 <li>The 1880 translation differs from Galileo's Latin in three places, and the Latin is used here. At the sixth hour of 24 January the farther moon was 8′ beyond the nearer one, not 2′. At the first sighting of 26 January the western moon was 5′ from Jupiter, not 3′. On 13 February the small western moon was 30″ from its neighbour, not 3″.</li>
 <li>One distance is approximate. At the seventh hour of 20 January Galileo said that one moon was “not more than” 10″ from another, and 10″ is used.</li>
+<li>At the fifth hour of 26 January the Latin prints 30 minutes for a moon just appearing beside Jupiter. It is read here as 30 seconds, as in the 1880 translation.</li>
 </ul>
 <p>Modern periods and orbit sizes are printed only when you ask for them with <code>--compare</code>. The search does not use them. For a professional study of the same observations, see A. Longhin, <a href="https://arxiv.org/abs/2503.12543" target="_blank">“A quantitative analysis of Galilei's observations of Jupiter satellites from the Sidereus Nuncius”</a> (2025), which is also the source for the 1′ width of Jupiter's disc used in Beat 4. The orbit sizes and periods for Parts 2 and 3 in Beat 6 are rounded from published values.</p>
 </section>

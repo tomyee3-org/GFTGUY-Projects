@@ -1,13 +1,13 @@
 """Weigh Jupiter with the measurements Galileo published in March 1610.
 
-The data file galileo_1610.csv lists every moon-to-Jupiter gap that Galileo
-stated in arcminutes in "Sidereus Nuncius".  Nothing in the file says which
-moon is which.
+The data file galileo_1610.csv holds 159 distances between Jupiter and its
+moons, taken from the nightly notes in "Sidereus Nuncius".  Nothing in the
+file says which moon is which.
 
 Examples
 --------
   python weigh_jupiter.py                   # plot Galileo's log
-  python weigh_jupiter.py --try 14 11 18    # test your own guess for one moon
+  python weigh_jupiter.py --try 14.0 11.0 17.0   # test your own guess
   python weigh_jupiter.py --find 1          # search for the most obvious moon
   python weigh_jupiter.py --find 4          # find all four moons
   python weigh_jupiter.py --weigh           # Kepler's third law and the mass
@@ -29,7 +29,7 @@ from pathlib import Path
 
 import numpy as np
 
-VERSION = "0.5.0"
+VERSION = "0.5.1"
 DATA_FILE = Path(__file__).resolve().parent / "galileo_1610.csv"
 
 DAYS_PER_YEAR = 365.25
